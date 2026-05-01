@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CurrencyX – Real-Time Currency Converter</title>
+  <meta name="description" content="Convert currencies in real-time with live exchange rates. Supports 160+ world currencies with an elegant, mobile-friendly interface." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Background decorative blobs ── -->
+  <div class="bg-blob blob-1" aria-hidden="true"></div>
+  <div class="bg-blob blob-2" aria-hidden="true"></div>
+
+  <!-- ── Top Bar ── -->
+  <header class="top-bar" role="banner">
+    <div class="brand">
+      <span class="brand-icon"><i class="fa-solid fa-coins"></i></span>
+      <span class="brand-name">CurrencyX</span>
+    </div>
+
+    <!-- Dark-mode toggle -->
+    <button
+      id="themeToggle"
+      class="theme-btn"
+      aria-label="Toggle dark mode"
+      title="Toggle dark / light mode"
+    >
+      <i class="fa-solid fa-moon" id="themeIcon"></i>
+    </button>
+  </header>
+
+  <!-- ── Main Card ── -->
+  <main class="container" role="main">
+    <div class="card" id="converterCard" aria-label="Currency converter">
+
+      <!-- Card header -->
+      <div class="card-header">
+        <h1 class="card-title">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          Currency Converter
+        </h1>
+        <p class="card-subtitle">Real-time exchange rates for 160+ currencies</p>
+      </div>
+
+      <!-- ── Amount Input ── -->
+      <div class="input-group" id="amountGroup">
+        <label class="input-label" for="amountInput">
+          <i class="fa-solid fa-keyboard"></i> Amount
+        </label>
+        <div class="input-wrapper">
+          <span class="input-prefix" id="fromSymbol" aria-hidden="true">$</span>
+          <input
+            type="number"
+            id="amountInput"
+            class="amount-input"
+            value="1"
+            min="0"
+            step="any"
+            placeholder="Enter amount…"
+            aria-label="Amount to convert"
+            autocomplete="off"
+          />
+        </div>
+        <!-- Inline validation message -->
+        <span class="field-error" id="amountError" role="alert" aria-live="polite"></span>
+      </div>
+
+      <!-- ── Currency Selectors Row ── -->
+      <div class="selectors-row">
+
+        <!-- From currency -->
+        <div class="selector-group">
+          <label class="input-label" for="fromCurrency">
+            <i class="fa-solid fa-money-bill-wave"></i> From
+          </label>
+          <div class="select-wrapper">
+            <span class="currency-flag" id="fromFlag" aria-hidden="true">🇺🇸</span>
+            <select id="fromCurrency" class="currency-select" aria-label="Source currency">
+              <!-- Populated by JS -->
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Swap button -->
+        <div class="swap-container">
+          <button
+            id="swapBtn"
+            class="swap-btn"
+            aria-label="Swap source and target currencies"
+            title="Swap currencies"
+          >
+            <i class="fa-solid fa-right-left"></i>
+          </button>
+        </div>
+
+        <!-- To currency -->
+        <div class="selector-group">
+          <label class="input-label" for="toCurrency">
+            <i class="fa-solid fa-hand-holding-dollar"></i> To
+          </label>
+          <div class="select-wrapper">
+            <span class="currency-flag" id="toFlag" aria-hidden="true">🇮🇳</span>
+            <select id="toCurrency" class="currency-select" aria-label="Target currency">
+              <!-- Populated by JS -->
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow" aria-hidden="true"></i>
+          </div>
+        </div>
+
+      </div><!-- /selectors-row -->
+
+      <!-- ── Convert Button ── -->
+      <button id="convertBtn" class="convert-btn" aria-live="polite">
+        <span class="btn-text">
+          <i class="fa-solid fa-bolt"></i> Convert
+        </span>
+        <!-- Loading spinner (hidden by default) -->
+        <span class="btn-spinner" id="btnSpinner" aria-hidden="true">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching rates…
+        </span>
+      </button>
+
+      <!-- ── Result Panel ── -->
+      <div class="result-panel" id="resultPanel" aria-live="polite" aria-atomic="true">
+
+        <!-- Loading skeleton -->
+        <div class="skeleton-wrap" id="skeletonWrap" aria-hidden="true">
+          <div class="skeleton skeleton-lg"></div>
+          <div class="skeleton skeleton-sm"></div>
+        </div>
+
+        <!-- Actual result (hidden until ready) -->
+        <div class="result-content" id="resultContent">
+          <div class="result-main">
+            <span class="result-from" id="resultFrom">1 USD</span>
+            <i class="fa-solid fa-equals result-eq" aria-hidden="true"></i>
+            <span class="result-to" id="resultTo">—</span>
+          </div>
+          <div class="result-meta">
+            <span class="rate-badge" id="rateBadge">
+              <i class="fa-solid fa-chart-line"></i>
+              <span id="rateText">Rate: —</span>
+            </span>
+            <span class="updated-badge" id="updatedBadge">
+              <i class="fa-regular fa-clock"></i>
+              <span id="updatedText">—</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Error state -->
+        <div class="error-state" id="errorState" role="alert" aria-live="assertive">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <p id="errorMsg">Something went wrong. Please try again.</p>
+          <button class="retry-btn" id="retryBtn">
+            <i class="fa-solid fa-rotate-right"></i> Retry
+          </button>
+        </div>
+
+      </div><!-- /result-panel -->
+
+      <!-- ── Quick-Convert Strip ── -->
+      <div class="quick-strip" id="quickStrip" aria-label="Quick conversions">
+        <p class="quick-label">
+          <i class="fa-solid fa-fire-flame-curved"></i> Popular rates
+        </p>
+        <div class="quick-items" id="quickItems">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- /card -->
+
+    <!-- footer note -->
+    <p class="footer-note" aria-label="Disclaimer">
+      <i class="fa-solid fa-circle-info"></i>
+      Rates powered by <strong>ExchangeRate-API</strong> (free tier) · For informational use only.
+    </p>
+
+  </main><!-- /container -->
+
+  <!-- ── Toast Notification ── -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main JS (deferred so DOM is ready) -->
+  <script src="app.js"></script>
+</body>
+</html>
